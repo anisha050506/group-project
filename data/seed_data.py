@@ -249,6 +249,38 @@ def add_provider_property_photos(conn) -> None:
         )
 
 
+# Remaining named accounts: real profile photos (sliced from one supplied grid).
+NAMED_ACCOUNT_PHOTOS = [
+    ("ana.demo@student.unisg.ch", "assets/demo/p_ana.jpg", "female"),
+    ("wgtest.lena.meier@student.unisg.ch", "assets/demo/p_lena.jpg", "female"),
+    ("wgtest.mila.brunner@student.unisg.ch", "assets/demo/p_mila.jpg", "female"),
+    ("wgtest.sofia.schmid@student.unisg.ch", "assets/demo/p_sofia.jpg", "female"),
+    ("wgtest.luca.rossi@student.unisg.ch", "assets/demo/p_luca.jpg", "male"),
+    ("wgtest.elias.huber@student.unisg.ch", "assets/demo/p_elias.jpg", "male"),
+    ("wgtest.leon.fischer@student.unisg.ch", "assets/demo/p_leon.jpg", "male"),
+    ("wgtest.nina.baumann@student.unisg.ch", "assets/demo/p_nina.jpg", "female"),
+    ("mia.demo@student.unisg.ch", "assets/demo/p_mia.jpg", "female"),
+    ("wgtest.alina.steiner@student.unisg.ch", "assets/demo/p_alina.jpg", "female"),
+    ("wgtest.chiara.bianchi@student.unisg.ch", "assets/demo/p_chiara.jpg", "female"),
+    ("wgtest.jan.dubois@student.unisg.ch", "assets/demo/p_jan.jpg", "male"),
+    ("wgtest.nico.costa@student.unisg.ch", "assets/demo/p_nico.jpg", "male"),
+]
+
+
+def add_named_account_photos(conn) -> None:
+    """Give the remaining named accounts a real profile photo, and Nina's WG
+    (Rotmonten Kitchen WG) a real room photo (all in assets/demo/)."""
+    for email, photo, gender in NAMED_ACCOUNT_PHOTOS:
+        conn.execute("UPDATE users SET photo_path = ?, gender = ? WHERE email = ?",
+                     (photo, gender, email))
+    conn.execute(
+        "UPDATE wgs SET photo_path = ? WHERE wg_id = ("
+        "SELECT m.wg_id FROM wg_members m JOIN users u ON u.user_id = m.user_id "
+        "WHERE u.email = ? AND m.is_main_tenant = 1)",
+        ("assets/demo/room_nina.jpg", "wgtest.nina.baumann@student.unisg.ch"),
+    )
+
+
 # =============================================================================
 # Main
 # =============================================================================
@@ -376,6 +408,7 @@ def main() -> None:
         add_photo_wg(conn, today)
         add_seeker_photos(conn)
         add_provider_property_photos(conn)
+        add_named_account_photos(conn)
 
         # --- 4. Swipes and matches --------------------------------------------------
         profiles = {wg_id: wg_profile(conn, wg_id) for wg_id in wg_ids}
