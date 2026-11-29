@@ -281,6 +281,19 @@ def add_named_account_photos(conn) -> None:
     )
 
 
+# Pool of room photos for the remaining (random) WGs, cycled across them.
+FILLER_ROOM_PHOTOS = [f"assets/demo/fill_room_{i:02d}.jpg" for i in range(16)]
+
+
+def add_filler_wg_photos(conn) -> None:
+    """Give every WG that still has no photo a room picture, cycled from the
+    pool so no listing is ever blank when swiping."""
+    rows = conn.execute("SELECT wg_id FROM wgs WHERE photo_path IS NULL ORDER BY wg_id").fetchall()
+    for i, row in enumerate(rows):
+        conn.execute("UPDATE wgs SET photo_path = ? WHERE wg_id = ?",
+                     (FILLER_ROOM_PHOTOS[i % len(FILLER_ROOM_PHOTOS)], row["wg_id"]))
+
+
 # =============================================================================
 # Main
 # =============================================================================
@@ -409,6 +422,7 @@ def main() -> None:
         add_seeker_photos(conn)
         add_provider_property_photos(conn)
         add_named_account_photos(conn)
+        add_filler_wg_photos(conn)
 
         # --- 4. Swipes and matches --------------------------------------------------
         profiles = {wg_id: wg_profile(conn, wg_id) for wg_id in wg_ids}
