@@ -230,6 +230,25 @@ def add_seeker_photos(conn) -> None:
                      (photo, gender, email))
 
 
+def add_provider_property_photos(conn) -> None:
+    """Give three WG providers a real profile photo and a real room photo for
+    their listing (images in assets/demo/, referenced by project-relative paths
+    so they load locally and on deploy)."""
+    for email, portrait, gender, room in [
+        ("wgtest.david.frei@student.unisg.ch", "assets/demo/p_david.jpg", "male", "assets/demo/room_david.jpg"),
+        ("wgtest.sara.gerber@student.unisg.ch", "assets/demo/p_sara.jpg", "female", "assets/demo/room_sara.jpg"),
+        ("wgtest.tim.moser@student.unisg.ch", "assets/demo/p_tim.jpg", "male", "assets/demo/room_tim.jpg"),
+    ]:
+        conn.execute("UPDATE users SET photo_path = ?, gender = ? WHERE email = ?",
+                     (portrait, gender, email))
+        conn.execute(
+            "UPDATE wgs SET photo_path = ? WHERE wg_id = ("
+            "SELECT m.wg_id FROM wg_members m JOIN users u ON u.user_id = m.user_id "
+            "WHERE u.email = ? AND m.is_main_tenant = 1)",
+            (room, email),
+        )
+
+
 # =============================================================================
 # Main
 # =============================================================================
@@ -356,6 +375,7 @@ def main() -> None:
         add_named_test_accounts(conn, today)
         add_photo_wg(conn, today)
         add_seeker_photos(conn)
+        add_provider_property_photos(conn)
 
         # --- 4. Swipes and matches --------------------------------------------------
         profiles = {wg_id: wg_profile(conn, wg_id) for wg_id in wg_ids}
