@@ -294,6 +294,33 @@ def add_filler_wg_photos(conn) -> None:
                      (FILLER_ROOM_PHOTOS[i % len(FILLER_ROOM_PHOTOS)], row["wg_id"]))
 
 
+# Pool of 64 student portraits for the remaining (random) accounts. The gender
+# of each face (M/F, by index) lets us keep each account's name and gender in
+# step with its photo.
+FILLER_FACE_GENDER = "".join([
+    "FMFMFMFF", "MFMFMFMF", "FMFMFMFF", "MFMFMFMF",
+    "FMFMFMFM", "FMFMMFMF", "FMFMFMFF", "MFMFMFMF",
+])
+FILLER_MALE_NAMES = ["Luca", "Noah", "Elias", "Leon", "Jonas", "David", "Tim", "Jan",
+                     "Nico", "Marco", "Felix", "Ben", "Samuel", "Max", "Julian", "Matteo"]
+FILLER_FEMALE_NAMES = ["Lena", "Mila", "Emma", "Sofia", "Lara", "Sara", "Alina", "Chiara",
+                       "Lea", "Zoe", "Anna", "Clara", "Elena", "Giulia", "Mia", "Nora"]
+
+
+def add_filler_account_photos(conn) -> None:
+    """Give every account still without a photo a real portrait, cycled from the
+    pool. The account's gender and first name are set to match the photo so the
+    name on the card never contradicts the face."""
+    faces = [f"assets/demo/fill_face_{i:02d}.jpg" for i in range(len(FILLER_FACE_GENDER))]
+    rows = conn.execute("SELECT user_id FROM users WHERE photo_path IS NULL ORDER BY user_id").fetchall()
+    for i, row in enumerate(rows):
+        fi = i % len(faces)
+        is_male = FILLER_FACE_GENDER[fi] == "M"
+        name = random.choice(FILLER_MALE_NAMES if is_male else FILLER_FEMALE_NAMES)
+        conn.execute("UPDATE users SET photo_path = ?, gender = ?, name = ? WHERE user_id = ?",
+                     (faces[fi], "male" if is_male else "female", name, row["user_id"]))
+
+
 # =============================================================================
 # Main
 # =============================================================================
@@ -423,6 +450,7 @@ def main() -> None:
         add_provider_property_photos(conn)
         add_named_account_photos(conn)
         add_filler_wg_photos(conn)
+        add_filler_account_photos(conn)
 
         # --- 4. Swipes and matches --------------------------------------------------
         profiles = {wg_id: wg_profile(conn, wg_id) for wg_id in wg_ids}
