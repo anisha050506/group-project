@@ -331,10 +331,12 @@ def main() -> None:
             "wg_type": WG_TYPES[-1], "smoking_allowed": SMOKING_OPTIONS[0], "pets_allowed": 0,
             "preferred_gender": "any", "travel_time_min": 6,
             "description": "We cook together a few times a week and keep the flat tidy.", "is_verified": 1,
+            "photo_path": "assets/demo/wg_jonas_collage.jpg",
         })
         jonas = make_user(conn, password_hash, "offer_wg", "jonas.demo@student.unisg.ch", "Jonas", jonas_sliders,
                           birth_year=2001, gender="male", study_level="Master",
-                          bio="Master's student, main tenant, loves cooking.")
+                          bio="Master's student, main tenant, loves cooking.",
+                          photo_path="assets/demo/avatar_jonas.jpg")
         mia = make_user(conn, password_hash, "offer_wg", "mia.demo@student.unisg.ch", "Mia", mia_sliders,
                         birth_year=2003, gender="female", study_level="Bachelor")
         insert(conn, "wg_members", {"wg_id": demo_wg, "user_id": jonas, "is_main_tenant": 1})
