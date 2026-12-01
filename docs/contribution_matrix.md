@@ -11,8 +11,6 @@ Required by the grading criteria (no. 7) and shown in the video. Keep it honest 
 | Beige | Supporting role |
 | White | No contribution |
 
-Cells marked "?" are still being confirmed by the team.
-
 ## Where each area lives in the code
 
 | Area | Files |
