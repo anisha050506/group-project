@@ -30,4 +30,8 @@ Required by the grading criteria (no. 7) and the HSG rules on AI use. This file 
 | 22.11.2026 | Claude (Anthropic) | Centralise the colour palette in one `BRAND` config and adjust the theme |
 | 22.11.2026 | Claude (Anthropic) | Redesign the ML model: predict mutual matches (both accept) with logistic regression, learn a weight per lifestyle factor, evaluate with repeated held-out-seeker cross-validation; remove the satisfaction survey |
 | 22.11.2026 | Claude (Anthropic) | Remove the now-unused feedback table and survey helpers; write the ML design document |
+| 29.11.2026 | Claude (Anthropic) | Non-technical PDF explaining how the ML model works and why logistic regression was chosen |
+| 29.11.2026–04.12.2026 | ChatGPT (OpenAI) | Generate the demo profile portraits and student-room photos (as image grids) used for the seed accounts and WG listings |
+| 29.11.2026–04.12.2026 | Claude (Anthropic) | Slice the supplied photo grids and assign real profile pictures and listing photos to the demo accounts and WGs (filler accounts' gender and first name matched to each face) |
+| 07.12.2026 | Claude (Anthropic) | Check the project against the grading requirements; complete this list of aids |
 | | | |
